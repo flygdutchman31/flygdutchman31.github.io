@@ -144,6 +144,56 @@ body {
   to { transform: rotate(360deg); }
 }
 
+.samurai-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  opacity: 0.45;
+  filter: grayscale(1) brightness(0.42) contrast(1.12);
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 43%, #000 24%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 43%, #000 24%, transparent 100%);
+  transition: opacity 1.2s var(--ease);
+}
+
+.model-shell {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 43%, #000 24%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 43%, #000 24%, transparent 100%);
+  transition: opacity 1.2s var(--ease);
+}
+
+.model-shell.is-ready {
+  opacity: 0.72;
+  pointer-events: auto;
+}
+
+.model-shell iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--void);
+  filter: grayscale(1) brightness(0.68) contrast(1.1);
+  pointer-events: auto;
+}
+
+body.has-samurai-model .samurai-poster { opacity: 0.14; }
+body.is-entered .samurai-poster { opacity: 0.12; }
+
+.model-shell.is-ready ~ .scene-canvas {
+  opacity: 0.42;
+  transition: opacity 1s var(--ease);
+}
+
 .scene-canvas {
   position: absolute;
   inset: 0;
@@ -244,6 +294,25 @@ body {
   letter-spacing: 0.18em;
   color: var(--mute);
   white-space: nowrap;
+}
+
+.language-toggle {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  background: rgba(9, 7, 13, 0.62);
+  color: var(--gold-soft);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.language-toggle:hover {
+  border-color: rgba(230, 201, 121, 0.75);
+  background: rgba(201, 162, 39, 0.1);
 }
 
 /* Tombol menu titik-titik */
@@ -571,6 +640,42 @@ body {
   letter-spacing: 0.12em;
 }
 
+.index-connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(230, 201, 121, 0.2);
+  color: var(--mute);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.17em;
+  text-decoration: none;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.social-link:hover { color: var(--gold-soft); border-bottom-color: var(--gold-soft); }
+.social-link span { color: var(--gold); }
+
+.model-credit {
+  flex: 0 0 100%;
+  margin-top: -6px;
+  color: rgba(156, 146, 134, 0.72);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  line-height: 1.7;
+}
+.model-credit a { color: inherit; text-underline-offset: 3px; }
+.model-credit a:hover { color: var(--gold-soft); }
+
 .index-mail {
   padding-bottom: 3px;
   border-bottom: 1px solid rgba(230, 201, 121, 0.34);
@@ -626,6 +731,11 @@ body.is-entered .index-foot  { opacity: 1; transform: none; transition-delay: 0.
   .gate-text { left: calc(var(--inset) + 14px); bottom: calc(var(--inset) + 14px); }
 
   .rings { width: 92vmin; height: 92vmin; top: 40%; }
+  .samurai-poster { object-position: 50% 40%; opacity: 0.36; -webkit-mask-image: radial-gradient(ellipse 84% 68% at 50% 42%, #000 22%, transparent 100%); mask-image: radial-gradient(ellipse 84% 68% at 50% 42%, #000 22%, transparent 100%); }
+  .model-shell { -webkit-mask-image: radial-gradient(ellipse 84% 68% at 50% 42%, #000 22%, transparent 100%); mask-image: radial-gradient(ellipse 84% 68% at 50% 42%, #000 22%, transparent 100%); }
+  .model-shell.is-ready { opacity: 0.62; }
+  .model-shell.is-ready ~ .scene-canvas { opacity: 0.32; }
+  .model-credit { font-size: 7px; }
 
   .row {
     grid-template-columns: 24px minmax(0, 1fr);
@@ -639,6 +749,7 @@ body.is-entered .index-foot  { opacity: 1; transform: none; transition-delay: 0.
   }
 
   .index { align-items: flex-start; padding-top: calc(var(--inset) + 78px); }
+  .index-connect { gap: 16px; }
 }
 
 /* ---------------- Preferensi pengguna ---------------- */

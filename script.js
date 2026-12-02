@@ -430,14 +430,54 @@
     if (e.key === 'Escape' && entered) { leave(); }
   });
 
-  /* ---------------- Label dengan animasi acak huruf ---------------- */
+  /* ---------------- Label dan bahasa ---------------- */
 
+  var holdLabel = document.getElementById('holdLabel');
+  var languageToggle = document.getElementById('languageToggle');
   var LABEL = 'TEKAN UNTUK MASUK';
   var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+*#%&';
   var labelGen = 0;
+  var language = 'id';
+
+  var copy = {
+    id: {
+      hold: 'TEKAN UNTUK MASUK',
+      gateKicker: 'Portofolio — 2026',
+      role: 'Desainer & pengembang web',
+      work1: 'React · D3 · Sistem desain',
+      work2: 'Next.js · Pembayaran · SEO',
+      work3: 'Astro · Markdown · Tipografi',
+      exit: '[ KELUAR ]',
+      menu: 'Buka menu',
+      enter: 'Tekan untuk masuk',
+      index: 'Isi portofolio',
+      github: 'GitHub Ardy Gancio, buka di tab baru',
+      toggle: 'EN',
+      toggleLabel: 'Ganti bahasa ke Inggris',
+      description: 'Ardy Gancio — desainer & pengembang web. Portofolio, karya, dan kontak.',
+      share: 'Desainer & pengembang web. Tekan untuk masuk.'
+    },
+    en: {
+      hold: 'TAP TO ENTER',
+      gateKicker: 'Portfolio — 2026',
+      role: 'Web designer & developer',
+      work1: 'React · D3 · Design systems',
+      work2: 'Next.js · Payments · SEO',
+      work3: 'Astro · Markdown · Typography',
+      exit: '[ EXIT ]',
+      menu: 'Open menu',
+      enter: 'Tap to enter',
+      index: 'Portfolio contents',
+      github: "Open Ardy Gancio's GitHub in a new tab",
+      toggle: 'ID',
+      toggleLabel: 'Switch language to Indonesian',
+      description: 'Ardy Gancio — web designer & developer. Portfolio, selected work, and contact.',
+      share: 'Web designer & developer. Tap to enter.'
+    }
+  };
 
   function animateLabel(target, ms) {
-    var node = holdText.firstChild;
+    var node = holdLabel.firstChild;
     if (!node || !node.nodeValue) { return; }
 
     var gen = ++labelGen;
@@ -474,6 +514,168 @@
 
     requestAnimationFrame(tick);
   }
+
+  function applyLanguage(next) {
+    language = next;
+    var text = copy[next];
+
+    document.documentElement.lang = next;
+    document.getElementById('gateKicker').textContent = text.gateKicker;
+    document.getElementById('gateTagline').textContent = text.role;
+    document.getElementById('indexRole').textContent = text.role;
+    document.getElementById('workTag1').textContent = text.work1;
+    document.getElementById('workTag2').textContent = text.work2;
+    document.getElementById('workTag3').textContent = text.work3;
+    document.getElementById('leave').textContent = text.exit;
+    document.getElementById('menuTrigger').setAttribute('aria-label', text.menu);
+    document.getElementById('hold').setAttribute('aria-label', text.enter);
+    document.getElementById('index').setAttribute('aria-label', text.index);
+    document.querySelector('.social-link').setAttribute('aria-label', text.github);
+    document.getElementById('modelCreditLabel').textContent = next === 'id' ? 'Model 3D:' : '3D model:';
+    holdLabel.textContent = text.hold;
+    LABEL = text.hold;
+    languageToggle.textContent = text.toggle;
+    languageToggle.setAttribute('aria-label', text.toggleLabel);
+    languageToggle.setAttribute('aria-pressed', next === 'en' ? 'true' : 'false');
+    document.querySelector('meta[name="description"]').setAttribute('content', text.description);
+    document.querySelector('meta[property="og:description"]').setAttribute('content', text.share);
+    document.querySelector('meta[name="twitter:description"]').setAttribute('content', text.share);
+  }
+
+  try {
+    language = window.localStorage.getItem('portfolio-language') === 'en' ? 'en' : 'id';
+  } catch (err) {
+    language = 'id';
+  }
+
+  languageToggle.addEventListener('click', function () {
+    applyLanguage(language === 'id' ? 'en' : 'id');
+    animateLabel(LABEL, 450);
+    try {
+      window.localStorage.setItem('portfolio-language', language);
+    } catch (err) {
+      // Bahasa tetap dapat diganti untuk sesi ini jika penyimpanan tidak tersedia.
+    }
+  });
+
+  applyLanguage(language);
+
+  /* ---------------- Model 3D progresif ---------------- */
+
+  var modelShell = document.getElementById('modelShell');
+  var samuraiApi = null;
+  var modelStarted = false;
+  var modelScheduled = false;
+  var viewerReady = false;
+  var meshReady = false;
+  var texturesReady = false;
+  var revealPending = false;
+
+  function progressIsComplete(event) {
+    var factor = typeof event === 'number' ? event : (event && parseFloat(event.factor));
+    return factor >= 0.99;
+  }
+
+  function revealModelWhenReady() {
+    if (!viewerReady || !meshReady || !texturesReady || revealPending) { return; }
+    revealPending = true;
+    window.setTimeout(function () {
+      modelShell.classList.add('is-ready');
+      document.body.classList.add('has-samurai-model');
+    }, 500);
+  }
+
+  function initSamuraiViewer() {
+    if (!window.Sketchfab) { return; }
+
+    var iframe = document.createElement('iframe');
+    iframe.title = 'Shadowflame Samurai 3D model by dark_igorek';
+    iframe.setAttribute('allow', 'autoplay; fullscreen; xr-spatial-tracking');
+    iframe.setAttribute('allowfullscreen', '');
+    iframe.setAttribute('loading', 'eager');
+    modelShell.appendChild(iframe);
+
+    var client = new window.Sketchfab(iframe);
+    client.init('03def921ed814b3a9de5c5962b86a45c', {
+      autostart: 0,
+      autospin: reduceMotion ? 0 : 0.06,
+      camera: 0,
+      preload: 0,
+      max_texture_size: window.innerWidth <= 640 ? 512 : 1024,
+      dnt: 1,
+      ui_theme: 'dark',
+      success: function (api) {
+        samuraiApi = api;
+        api.addEventListener('viewerready', function () {
+          viewerReady = true;
+          revealModelWhenReady();
+        });
+        api.addEventListener('modelLoadProgress', function (event) {
+          if (progressIsComplete(event)) {
+            meshReady = true;
+            revealModelWhenReady();
+          }
+        });
+        api.addEventListener('textureLoadProgress', function (event) {
+          if (progressIsComplete(event)) {
+            texturesReady = true;
+            revealModelWhenReady();
+          }
+        });
+        api.start();
+      },
+      error: function () {
+        modelShell.classList.remove('is-ready');
+      }
+    });
+  }
+
+  function startModelLoad() {
+    if (modelScheduled || modelStarted || document.hidden) { return; }
+    modelScheduled = true;
+
+    function loadViewerApi() {
+      modelScheduled = false;
+      if (modelStarted || document.hidden) { return; }
+      modelStarted = true;
+
+      var apiScript = document.createElement('script');
+      apiScript.src = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js';
+      apiScript.async = true;
+      apiScript.onload = initSamuraiViewer;
+      document.head.appendChild(apiScript);
+    }
+
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(loadViewerApi, { timeout: 2800 });
+    } else {
+      window.setTimeout(loadViewerApi, 1600);
+    }
+  }
+
+  function scheduleModelAfterPageLoad() {
+    if (window.requestIdleCallback) {
+      startModelLoad();
+    } else {
+      window.setTimeout(startModelLoad, 900);
+    }
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleModelAfterPageLoad();
+  } else {
+    window.addEventListener('load', scheduleModelAfterPageLoad, { once: true });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (samuraiApi) { samuraiApi.stop(); }
+    } else if (samuraiApi) {
+      samuraiApi.start();
+    } else {
+      startModelLoad();
+    }
+  });
 
   /* ---------------- Loop ---------------- */
 

@@ -33,6 +33,9 @@
   <div class="scene" aria-hidden="true">
     <div class="glow-red"></div>
 
+    <img class="samurai-poster" id="samuraiPoster" src="assets/shadowflame-samurai.jpg" alt="" aria-hidden="true" />
+    <div class="model-shell" id="modelShell" aria-hidden="true"></div>
+
     <div class="rings">
       <span class="ring ring-outer"></span>
       <span class="ring ring-mid"></span>
@@ -59,6 +62,7 @@
 
     <div class="topbar-end">
       <span class="session" id="session">刀 0X0000·00</span>
+      <button class="language-toggle" id="languageToggle" type="button" aria-label="Ganti bahasa ke Inggris">EN</button>
       <button class="menu-trigger" id="menuTrigger" type="button"
               aria-label="Buka menu" aria-expanded="false" aria-controls="index">
         <span class="trigger-head" aria-hidden="true"><i></i><i></i></span>
@@ -86,13 +90,13 @@
         <span class="seal-kanji" aria-hidden="true">入</span>
       </button>
 
-      <span class="hold-line" id="holdText">TEKAN UNTUK MASUK<span class="caret" aria-hidden="true">_</span></span>
+      <span class="hold-line" id="holdText"><span id="holdLabel">TEKAN UNTUK MASUK</span><span class="caret" aria-hidden="true">_</span></span>
     </div>
 
     <div class="gate-text">
-      <p class="kicker">Portofolio — 2026</p>
+      <p class="kicker" id="gateKicker">Portofolio — 2026</p>
       <h1 class="wordmark">Ardy <em>Gancio</em></h1>
-      <p class="tagline">Desainer &amp; pengembang web</p>
+      <p class="tagline" id="gateTagline">Desainer &amp; pengembang web</p>
     </div>
 
   </main>
@@ -104,30 +108,38 @@
       <header class="index-head">
         <p class="kicker">Lab — 壱</p>
         <h2 class="index-name">Ardy Gancio</h2>
-        <p class="index-role">Desainer &amp; pengembang web</p>
+        <p class="index-role" id="indexRole">Desainer &amp; pengembang web</p>
       </header>
 
       <ul class="index-works">
         <li class="row">
           <span class="row-no">一</span>
           <span class="row-name">Nusa Analytics</span>
-          <span class="row-tag">React · D3 · Design system</span>
+          <span class="row-tag" id="workTag1">React · D3 · Sistem desain</span>
         </li>
         <li class="row">
           <span class="row-no">二</span>
           <span class="row-name">Toko Kelana</span>
-          <span class="row-tag">Next.js · Pembayaran · SEO</span>
+          <span class="row-tag" id="workTag2">Next.js · Pembayaran · SEO</span>
         </li>
         <li class="row">
           <span class="row-no">三</span>
           <span class="row-name">Jurnal Hujan</span>
-          <span class="row-tag">Astro · Markdown · Tipografi</span>
+          <span class="row-tag" id="workTag3">Astro · Markdown · Tipografi</span>
         </li>
       </ul>
 
       <div class="index-foot">
-        <a class="index-mail" href="mailto:halo@ardygancio.com">halo@ardygancio.com</a>
+        <div class="index-connect">
+          <a class="index-mail" href="mailto:halo@ardygancio.com">halo@ardygancio.com</a>
+          <a class="social-link" href="https://github.com/flygdutchman31" target="_blank" rel="noopener noreferrer" aria-label="GitHub Ardy Gancio, buka di tab baru">GITHUB <span aria-hidden="true">↗</span></a>
+        </div>
         <button class="leave" id="leave" type="button">[ KELUAR ]</button>
+        <span class="model-credit">
+          <span id="modelCreditLabel">Model 3D:</span>
+          <a href="https://sketchfab.com/models/03def921ed814b3a9de5c5962b86a45c" target="_blank" rel="noopener noreferrer">Shadowflame Samurai by dark_igorek</a>
+          · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+        </span>
       </div>
 
     </div>
