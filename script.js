@@ -1,8 +1,9 @@
 /* ============================================================
-   Ardy Gancio — Lab
-   Satu loop requestAnimationFrame, waktu berbasis delta (bukan
-   jumlah frame), dan hanya transform yang disentuh per frame —
-   supaya tetap mulus di layar 60 Hz maupun 120 Hz.
+   Ardy Gancio — 侍
+   Katana 3D digambar sendiri di canvas: geometri sekali di awal,
+   lalu tiap bingkai hanya memutar titik, memproyeksikan, dan
+   menyapu garisnya per tingkat kedalaman. Waktu berbasis delta,
+   jadi kecepatannya sama di 60 Hz maupun 120 Hz.
    ============================================================ */
 
 (function () {
@@ -10,26 +11,22 @@
 
   /* ---------------- Elemen ---------------- */
 
-  var skyCanvas = document.getElementById('skyCanvas');
-  var floorCanvas = document.getElementById('floorCanvas');
-  var sctx = skyCanvas.getContext('2d');
+  var canvas = document.getElementById('sceneCanvas');
+  var ctx = canvas.getContext('2d');
 
   var sessionEl = document.getElementById('session');
-  var holdBtn = document.getElementById('hold');
+  var sealBtn = document.getElementById('hold');
   var holdText = document.getElementById('holdText');
   var holdFill = document.getElementById('holdFill');
   var menuTrigger = document.getElementById('menuTrigger');
-  var globeBtn = document.getElementById('globe');
   var indexEl = document.getElementById('index');
   var leaveBtn = document.getElementById('leave');
   var gateEl = document.getElementById('gate');
 
-  // Isi lab tidak bisa dijangkau (tab/klik) sebelum gerbang dibuka.
-  indexEl.inert = true;
-
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------- Ukuran ---------------- */
+  // Isi lab tidak bisa dijangkau (tab/klik) sebelum gerbang dibuka.
+  indexEl.inert = true;
 
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0;
@@ -46,221 +43,264 @@
     return out;
   }
 
-  sessionEl.textContent = 'SESSION 0X' + hexPair(4) + '-' + hexPair(2);
+  sessionEl.textContent = '刀 0X' + hexPair(4) + '·' + hexPair(2);
 
-  /* ---------------- Bintang ---------------- */
+  /* ---------------- Geometri katana ----------------
+     Sumbu X = panjang bilah. Y = tinggi (punggung bilah di atas,
+     mata bilah di bawah). Z = tebal.                            */
 
-  var stars = [];
+  var VERTS = [];   // [x, y, z]
+  var EDGES = [];   // [i, j, jenis]  0 = emas, 1 = emas terang, 2 = merah
 
-  function buildStars() {
-    stars.length = 0;
-    var count = Math.round(Math.min(230, (W * H) / 7000));
+  function addVert(x, y, z) {
+    VERTS.push([x, y, z]);
+    return VERTS.length - 1;
+  }
 
-    for (var i = 0; i < count; i++) {
-      stars.push({
+  function ringVerts(x, cy, ry, rz, n, phase) {
+    var idx = [];
+    for (var k = 0; k < n; k++) {
+      var a = phase + (k / n) * Math.PI * 2;
+      idx.push(addVert(x, cy + Math.sin(a) * ry, Math.cos(a) * rz));
+    }
+    return idx;
+  }
+
+  function connect(a, b, kinds) {
+    // Dua cincin boleh berbeda jumlah titik (mis. gagang 8 → tsuba 16);
+    // hanya pasangan yang benar-benar ada yang disambung.
+    var n = Math.min(a.length, b.length);
+    for (var k = 0; k < n; k++) {
+      var kind = (typeof kinds === 'number') ? kinds : kinds[k];
+      EDGES.push([a[k], b[k], kind]);
+    }
+  }
+
+  function closeLoop(a, kind) {
+    for (var k = 0; k < a.length; k++) {
+      EDGES.push([a[k], a[(k + 1) % a.length], kind]);
+    }
+  }
+
+  function capFan(ring, x, cy, kind) {
+    var center = addVert(x, cy, 0);
+    for (var k = 0; k < ring.length; k++) {
+      EDGES.push([ring[k], center, kind]);
+      EDGES.push([ring[k], ring[(k + 1) % ring.length], kind]);
+    }
+  }
+
+  (function buildKatana() {
+    var i, u, ring;
+
+    /* --- Gagang (tsuka) --- */
+    var handleFirst = null;
+    var handleLast = null;
+    var HANDLE_N = 9;
+
+    for (i = 0; i <= HANDLE_N; i++) {
+      u = i / HANDLE_N;
+      var hx = -0.62 + 0.70 * u;
+      var bulge = 0.004 * Math.sin(u * Math.PI);
+      ring = ringVerts(hx, 0, 0.044 + bulge, 0.030 + bulge * 0.8, 8, Math.PI / 8);
+
+      if (handleFirst === null) { handleFirst = ring; }
+      if (i > 0) {
+        connect(handleLast, ring, 0);
+        if (i % 2 === 1) { closeLoop(ring, 2); }
+      }
+      handleLast = ring;
+    }
+
+    // Ujung gagang (kashira)
+    capFan(handleFirst, -0.655, 0, 2);
+
+    /* --- Pelindung (tsuba) --- */
+    var guardBack = ringVerts(0.075, 0, 0.130, 0.100, 16, 0);
+    var guardFront = ringVerts(0.100, 0, 0.130, 0.100, 16, 0);
+
+    connect(handleLast, guardBack, 2);
+    connect(guardBack, guardFront, 2);
+    closeLoop(guardFront, 2);
+
+    /* --- Bilah --- */
+    var BLADE_N = 22;
+    var prev = null;
+
+    for (i = 0; i <= BLADE_N; i++) {
+      u = i / BLADE_N;
+      var bx = 0.100 + 1.40 * u;
+      var by = 0.17 * u * u;                                   // lengkung bilah
+      var ry = 0.052 * Math.pow(1 - u, 0.62) + 0.0015;
+      var rz = 0.016 * Math.pow(1 - u, 0.70) + 0.0010;
+
+      // Mata bilah ada di indeks 3 (sudut -90 derajat).
+      ring = ringVerts(bx, by, ry, rz, 6, Math.PI / 2);
+
+      if (prev) {
+        connect(prev, ring, [0, 0, 0, 1, 0, 0]);
+        if (i % 2 === 0) { closeLoop(ring, 0); }
+      } else {
+        connect(guardFront, ring, 0);
+      }
+      prev = ring;
+    }
+
+    // Ujung bilah (kissaki)
+    var tip = addVert(0.100 + 1.455, 0.176, 0);
+    for (i = 0; i < prev.length; i++) {
+      EDGES.push([prev[i], tip, i === 3 ? 1 : 0]);
+    }
+  })();
+
+  var VN = VERTS.length;
+  var PV = new Float32Array(VN * 3);
+
+  // Wadah garis per (jenis, tingkat kedalaman).
+  var BUCKETS = 5;
+  var paths = [];
+  for (var pb = 0; pb < 3 * BUCKETS; pb++) { paths.push([]); }
+
+  var COLORS = [
+    '151,118,32',   // emas tua
+    '246,232,196',  // emas terang / mata bilah
+    '196,32,58'     // merah tsuba
+  ];
+
+  /* ---------------- Partikel debu ---------------- */
+
+  var embers = [];
+
+  function buildEmbers() {
+    embers.length = 0;
+    var n = Math.round(Math.min(46, Math.max(18, W / 16)));
+
+    for (var i = 0; i < n; i++) {
+      embers.push({
         x: Math.random(),
-        y: Math.pow(Math.random(), 1.4) * 0.6,
-        s: Math.random() < 0.09 ? 2 : 1,
-        a: 0.12 + Math.random() * 0.55,
+        y: Math.random(),
+        r: 0.5 + Math.random() * 1.4,
+        v: 0.008 + Math.random() * 0.030,
         ph: Math.random() * Math.PI * 2,
-        sp: 0.5 + Math.random() * 1.4
+        sp: 0.4 + Math.random() * 1.0,
+        sw: 0.002 + Math.random() * 0.006
       });
     }
   }
 
-  /* ---------------- Titik kubus ---------------- */
+  /* ---------------- Gambar satu bingkai ---------------- */
 
-  var CUBE_N = 9;
-  var cube = [];
-
-  (function buildCube() {
-    var half = 0.5;
-    var denom = CUBE_N - 1;
-    var seen = Object.create(null);
-    var axis, side, i, j, ix, iy, iz, key;
-
-    for (axis = 0; axis < 3; axis++) {
-      for (side = 0; side < 2; side++) {
-        var fixedIdx = side ? denom : 0;
-
-        for (i = 0; i < CUBE_N; i++) {
-          for (j = 0; j < CUBE_N; j++) {
-            if (axis === 0) { ix = fixedIdx; iy = i; iz = j; }
-            else if (axis === 1) { ix = i; iy = fixedIdx; iz = j; }
-            else { ix = i; iy = j; iz = fixedIdx; }
-
-            key = ix + '|' + iy + '|' + iz;
-            if (seen[key]) { continue; }
-            seen[key] = 1;
-
-            cube.push({
-              x: -half + (2 * half * ix) / denom,
-              y: -half + (2 * half * iy) / denom,
-              z: -half + (2 * half * iz) / denom,
-              ph: Math.random() * Math.PI * 2,
-              sp: 0.7 + Math.random() * 1.1
-            });
-          }
-        }
-      }
-    }
-  })();
-
-  /* ---------------- Lantai (digambar sekali per ukuran) ---------------- */
-
-  function drawFloor() {
-    var cw = Math.max(1, Math.round(W * DPR));
-    var ch = Math.max(1, Math.round(H * DPR));
-
-    floorCanvas.width = cw;
-    floorCanvas.height = ch;
-
-    var ctx = floorCanvas.getContext('2d');
-    ctx.clearRect(0, 0, cw, ch);
-
-    var horizon = ch * 0.63;
-    var focal = ch - horizon;
-    var cx = cw / 2;
-    var gapNear = 26 * DPR;   // jarak antar titik pada kedalaman 1
-    var rows = 130;
-    var dNear = 1;
-    var dFar = 52;
-
-    for (var i = 0; i < rows; i++) {
-      var d = dNear * Math.pow(dFar / dNear, i / (rows - 1));
-      var gap = gapNear / d;
-      if (gap < 4.5 * DPR) { continue; }
-
-      var y = horizon + focal / d;
-      var near = 1 / d;
-      var dot = Math.max(1, Math.round((0.85 + 1.15 * near) * DPR));
-      var alpha = 0.04 + 0.26 * Math.pow(near, 0.55);
-
-      ctx.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
-
-      var cols = Math.ceil(cw / gap) + 2;
-      var startX = cx - (cols / 2) * gap;
-
-      for (var c = 0; c < cols; c++) {
-        ctx.fillRect(startX + c * gap, y, dot, dot);
-      }
-    }
-
-    // Redam ke arah horizon dan ke tepi kiri-kanan.
-    ctx.globalCompositeOperation = 'destination-out';
-
-    var gv = ctx.createLinearGradient(0, horizon, 0, horizon + (ch - horizon) * 0.5);
-    gv.addColorStop(0, 'rgba(0,0,0,1)');
-    gv.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gv;
-    ctx.fillRect(0, horizon, cw, ch - horizon);
-
-    var gh = ctx.createLinearGradient(0, 0, cw, 0);
-    gh.addColorStop(0, 'rgba(0,0,0,0.9)');
-    gh.addColorStop(0.26, 'rgba(0,0,0,0)');
-    gh.addColorStop(0.74, 'rgba(0,0,0,0)');
-    gh.addColorStop(1, 'rgba(0,0,0,0.9)');
-    ctx.fillStyle = gh;
-    ctx.fillRect(0, horizon, cw, ch - horizon);
-
-    ctx.globalCompositeOperation = 'source-over';
-
-    // Garis-garis panjang yang menuju satu titik hilang.
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = Math.max(1, DPR * 0.8);
-    var vx = cx * 0.92;
-    var spread = [-0.18, 0.2, 0.66, 1.14];
-
-    for (var k = 0; k < spread.length; k++) {
-      ctx.beginPath();
-      ctx.moveTo(cw * spread[k], ch);
-      ctx.lineTo(vx, horizon);
-      ctx.stroke();
-    }
-  }
-
-  /* ---------------- Langit: bintang + kubus ---------------- */
-
-  var BUCKETS = 8;
-  var buckets = [];
-  for (var b = 0; b < BUCKETS; b++) { buckets.push([]); }
-
-  var bootP = 0;        // animasi masuk halaman
-  var enterP = 0;       // 0 = di gerbang, 1 = di dalam lab
+  var bootP = 0;      // animasi masuk halaman
+  var enterP = 0;     // 0 = di gerbang, 1 = di dalam
   var enterTarget = 0;
 
-  function drawSky(t) {
-    var cw = skyCanvas.width;
-    var ch = skyCanvas.height;
-    if (!cw || !ch) { return; }
+  function drawScene(t, dt) {
+    ctx.clearRect(0, 0, W, H);
 
-    sctx.clearRect(0, 0, cw, ch);
+    var fade = (1 - enterP * 0.45) * Math.min(1, bootP * 1.4);
 
-    var i, b, arr;
-    for (b = 0; b < BUCKETS; b++) { buckets[b].length = 0; }
+    /* --- Debu yang naik --- */
+    if (embers.length) {
+      ctx.fillStyle = 'rgb(230, 201, 121)';
+      for (var e = 0; e < embers.length; e++) {
+        var em = embers[e];
+        em.y -= em.v * dt * 0.06;
+        if (em.y < -0.05) {
+          em.y = 1.05;
+          em.x = Math.random();
+        }
 
-    // --- Bintang ---
-    var starMul = bootP * (1 - enterP * 0.85);
-    for (i = 0; i < stars.length; i++) {
-      var st = stars[i];
-      var sa = st.a * (0.55 + 0.45 * Math.sin(t * st.sp + st.ph)) * starMul;
-      if (sa <= 0.012) { continue; }
-      b = Math.min(BUCKETS - 1, (sa * BUCKETS) | 0);
-      buckets[b].push(st.x * cw, st.y * ch, st.s * DPR);
-    }
+        var a = (0.10 + 0.34 * (0.5 + 0.5 * Math.sin(t * em.sp + em.ph))) * fade;
+        if (a <= 0.012) { continue; }
 
-    // --- Kubus ---
-    var cubeMul = bootP * (1 - enterP);
-    if (cubeMul > 0.01) {
-      var cx = cw / 2;
-      var cy = ch * 0.45;
-      var size = Math.min(cw, ch) * 0.13 * (1 + enterP * 1.9);
-      var yaw = t * 0.26;
-      var pitch = 0.52 + Math.sin(t * 0.34) * 0.16;
-      var cosY = Math.cos(yaw);
-      var sinY = Math.sin(yaw);
-      var cosP = Math.cos(pitch);
-      var sinP = Math.sin(pitch);
-      var dist = 2.6;
-      var dotSize = Math.max(1, Math.round(1.15 * DPR));
-
-      for (i = 0; i < cube.length; i++) {
-        var p = cube[i];
-
-        var x1 = p.x * cosY + p.z * sinY;
-        var z1 = -p.x * sinY + p.z * cosY;
-        var y1 = p.y * cosP - z1 * sinP;
-        var z2 = p.y * sinP + z1 * cosP;
-
-        var persp = dist / (dist + z2);
-        var depth = (persp - 0.75) / 0.75;
-        var twinkle = 0.72 + 0.28 * Math.sin(t * p.sp + p.ph);
-        var ca = (0.18 + 0.62 * depth) * twinkle * cubeMul;
-        if (ca <= 0.012) { continue; }
-
-        b = Math.min(BUCKETS - 1, (ca * BUCKETS) | 0);
-        buckets[b].push(
-          cx + x1 * size * persp,
-          cy + y1 * size * persp,
-          dotSize
-        );
+        ctx.globalAlpha = a;
+        var px = (em.x + Math.sin(t * 0.45 + em.ph) * em.sw) * W;
+        ctx.fillRect(px, em.y * H, em.r, em.r);
       }
+      ctx.globalAlpha = 1;
     }
 
-    // --- Gambar per tingkat kecerahan (sedikit operasi, bukan per titik) ---
-    for (b = 0; b < BUCKETS; b++) {
-      arr = buckets[b];
-      if (!arr.length) { continue; }
-      sctx.fillStyle = 'rgba(255,255,255,' + (((b + 1) / BUCKETS) * 0.92).toFixed(2) + ')';
-      for (i = 0; i < arr.length; i += 3) {
-        sctx.fillRect(arr[i], arr[i + 1], arr[i + 2], arr[i + 2]);
+    /* --- Katana --- */
+    var yaw = t * 0.30 + enterP * 1.1;
+    var pitch = 0.22;
+    var tilt = 0.46;   // positif: mata bilah mengarah ke kanan atas
+
+    var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    var cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+    var camD = 3.4;
+    var S = Math.min(W, H) * 0.30 * (1 + enterP * 0.14);
+    var ox = W * 0.5;
+    var oy = H * 0.42 + Math.sin(t * 0.5) * H * 0.006;
+
+    for (var i = 0; i < VN; i++) {
+      var vx = VERTS[i][0], vy = VERTS[i][1], vz = VERTS[i][2];
+
+      // miringkan diagonal (sumbu Z)
+      var x1 = vx * cosT - vy * sinT;
+      var y1 = vx * sinT + vy * cosT;
+
+      // tengadahkan sedikit (sumbu X)
+      var y2 = y1 * cosP - vz * sinP;
+      var z2 = y1 * sinP + vz * cosP;
+
+      // putar perlahan (sumbu Y)
+      var x3 = x1 * cosY + z2 * sinY;
+      var z3 = -x1 * sinY + z2 * cosY;
+
+      var k = camD / (camD + z3);
+
+      PV[i * 3] = ox + x3 * S * k;
+      PV[i * 3 + 1] = oy - y2 * S * k;
+      PV[i * 3 + 2] = z3;
+    }
+
+    for (var bq = 0; bq < paths.length; bq++) { paths[bq].length = 0; }
+
+    for (var ed = 0; ed < EDGES.length; ed++) {
+      var A = EDGES[ed][0];
+      var B = EDGES[ed][1];
+      var kind = EDGES[ed][2];
+
+      var depth = 0.5 - (PV[A * 3 + 2] + PV[B * 3 + 2]) * 0.45;
+      if (depth < 0.06) { depth = 0.06; }
+      if (depth > 1) { depth = 1; }
+
+      var bi = (depth * BUCKETS) | 0;
+      if (bi >= BUCKETS) { bi = BUCKETS - 1; }
+
+      var arr = paths[kind * BUCKETS + bi];
+      arr.push(PV[A * 3], PV[A * 3 + 1], PV[B * 3], PV[B * 3 + 1]);
+    }
+
+    ctx.lineCap = 'round';
+
+    for (var kd = 0; kd < 3; kd++) {
+      for (var bb = 0; bb < BUCKETS; bb++) {
+        var line = paths[kd * BUCKETS + bb];
+        if (!line.length) { continue; }
+
+        var d = (bb + 1) / BUCKETS;
+        var alpha = (0.14 + 0.72 * d * d) * fade;
+
+        ctx.strokeStyle = 'rgba(' + COLORS[kd] + ',' + alpha.toFixed(3) + ')';
+        ctx.lineWidth = 0.6 + d * 0.8;
+        ctx.beginPath();
+
+        for (var q = 0; q < line.length; q += 4) {
+          ctx.moveTo(line[q], line[q + 1]);
+          ctx.lineTo(line[q + 2], line[q + 3]);
+        }
+        ctx.stroke();
       }
     }
   }
 
   /* ---------------- Tahan untuk masuk ---------------- */
 
-  var HOLD_MS = 1150;
+  var RING_LEN = 295.31;      // 2 * pi * 47
+  var HOLD_MS = 1100;
   var HOLD_DECAY_MS = 380;
 
   var holding = false;
@@ -273,7 +313,7 @@
     if (entered) {
       if (holdShown !== 0) {
         holdShown = 0;
-        holdFill.style.transform = 'scaleX(0)';
+        holdFill.style.strokeDashoffset = RING_LEN.toFixed(1);
       }
       return;
     }
@@ -282,9 +322,10 @@
     if (holdP < 0) { holdP = 0; }
     if (holdP > 1) { holdP = 1; }
 
-    if (holdP !== holdShown) {
-      holdShown = holdP;
-      holdFill.style.transform = 'scaleX(' + holdP.toFixed(3) + ')';
+    var offset = RING_LEN * (1 - holdP);
+    if (Math.abs(offset - holdShown) > 0.35) {
+      holdShown = offset;
+      holdFill.style.strokeDashoffset = offset.toFixed(1);
     }
 
     if (holding && holdP >= 1) { enter(); }
@@ -292,22 +333,22 @@
 
   function startHold() {
     if (entered) { return; }
-    // Tanpa gerak, tahan lama tidak masuk akal: satu tekan langsung masuk.
+    // Tanpa gerak, menahan lama tidak masuk akal: satu tekan langsung masuk.
     if (reduceMotion) { enter(); return; }
     holding = true;
-    holdBtn.classList.add('is-holding');
+    sealBtn.classList.add('is-holding');
   }
 
   function stopHold() {
     holding = false;
-    holdBtn.classList.remove('is-holding');
+    sealBtn.classList.remove('is-holding');
   }
 
   function enter() {
     if (entered) { return; }
     entered = true;
     holding = false;
-    holdBtn.classList.remove('is-holding');
+    sealBtn.classList.remove('is-holding');
     enterTarget = 1;
 
     document.body.classList.add('is-entered');
@@ -335,13 +376,13 @@
     if (gateEl) { gateEl.inert = false; }
 
     try {
-      holdBtn.focus({ preventScroll: true });
+      sealBtn.focus({ preventScroll: true });
     } catch (err) {
-      holdBtn.focus();
+      sealBtn.focus();
     }
   }
 
-  holdBtn.addEventListener('pointerdown', function (e) {
+  sealBtn.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     holdStartAt = performance.now();
     startHold();
@@ -360,27 +401,27 @@
   window.addEventListener('pointercancel', stopHold);
   window.addEventListener('blur', stopHold);
 
-  holdBtn.addEventListener('keydown', function (e) {
+  sealBtn.addEventListener('keydown', function (e) {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
       e.preventDefault();
       if (!e.repeat) { enter(); }
     }
   });
 
-  holdBtn.addEventListener('keyup', function (e) {
+  sealBtn.addEventListener('keyup', function (e) {
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
       e.preventDefault();
       stopHold();
     }
   });
 
-  menuTrigger.addEventListener('click', function () {
-    if (entered) { leave(); } else { enter(); }
+  // Klik dari pembaca layar (tanpa pointer) tetap bisa masuk.
+  sealBtn.addEventListener('click', function (e) {
+    if (e.detail === 0) { enter(); }
   });
 
-  // Klik dari pembaca layar atau papan ketik (tanpa pointer) tetap bisa masuk.
-  holdBtn.addEventListener('click', function (e) {
-    if (e.detail === 0) { enter(); }
+  menuTrigger.addEventListener('click', function () {
+    if (entered) { leave(); } else { enter(); }
   });
 
   leaveBtn.addEventListener('click', leave);
@@ -391,8 +432,7 @@
 
   /* ---------------- Label dengan animasi acak huruf ---------------- */
 
-  var LABEL_EN = 'HOLD TO ENTER THE LAB';
-  var LABEL_ID = 'TAHAN UNTUK MASUK';
+  var LABEL = 'TEKAN UNTUK MASUK';
   var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+*#%&';
   var labelGen = 0;
 
@@ -407,6 +447,7 @@
     function tick(now) {
       if (gen !== labelGen) { return; }
       if (!start) { start = now; }
+
       var p = Math.min(1, (now - start) / ms);
       var reveal = Math.floor(p * (len + 4));
       var text = '';
@@ -434,17 +475,6 @@
     requestAnimationFrame(tick);
   }
 
-  var lang = 'en';
-
-  globeBtn.addEventListener('click', function () {
-    lang = lang === 'en' ? 'id' : 'en';
-    animateLabel(lang === 'en' ? LABEL_EN : LABEL_ID, 520);
-    globeBtn.setAttribute(
-      'aria-label',
-      lang === 'en' ? 'Ubah bahasa ke Indonesia' : 'Switch language to English'
-    );
-  });
-
   /* ---------------- Loop ---------------- */
 
   var rafId = 0;
@@ -459,17 +489,17 @@
     elapsed += dt;
 
     if (bootP < 1) {
-      bootP += dt / 1.1;
+      bootP += dt / 1.2;
       if (bootP > 1) { bootP = 1; }
     }
 
     if (enterP !== enterTarget) {
-      enterP += (enterTarget - enterP) * Math.min(1, dt * 7);
+      enterP += (enterTarget - enterP) * Math.min(1, dt * 6);
       if (Math.abs(enterTarget - enterP) < 0.002) { enterP = enterTarget; }
     }
 
     updateHold(dt);
-    drawSky(elapsed);
+    drawScene(elapsed, dt);
 
     rafId = requestAnimationFrame(frame);
   }
@@ -487,11 +517,7 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
-      stop();
-    } else {
-      start();
-    }
+    if (document.hidden) { stop(); } else { start(); }
   });
 
   /* ---------------- Ukuran layar ---------------- */
@@ -503,11 +529,13 @@
     W = window.innerWidth;
     H = window.innerHeight;
 
-    skyCanvas.width = Math.max(1, Math.round(W * DPR));
-    skyCanvas.height = Math.max(1, Math.round(H * DPR));
+    canvas.width = Math.max(1, Math.round(W * DPR));
+    canvas.height = Math.max(1, Math.round(H * DPR));
 
-    buildStars();
-    drawFloor();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    buildEmbers();
+    drawScene(elapsed, 0);
   }
 
   window.addEventListener('resize', function () {
@@ -523,12 +551,11 @@
   /* ---------------- Mulai ---------------- */
 
   applySize();
-  animateLabel(LABEL_EN, 900);
+  animateLabel(LABEL, 950);
 
   if (reduceMotion) {
-    // Tanpa gerak: satu bingkai statis saja, tanpa loop.
     bootP = 1;
-    drawSky(0);
+    drawScene(0, 0);
   } else {
     start();
   }

@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Ardy Gancio — Lab</title>
+  <title>Ardy Gancio — 侍</title>
   <meta name="description" content="Ardy Gancio — desainer &amp; pengembang web. Portofolio, karya, dan kontak." />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#07060a" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Ardy Gancio — Lab" />
-  <meta property="og:description" content="Desainer &amp; pengembang web. Klik untuk masuk ke lab." />
+  <meta property="og:title" content="Ardy Gancio — 侍" />
+  <meta property="og:description" content="Desainer &amp; pengembang web. Tekan untuk masuk." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ardy Gancio — Lab" />
-  <meta name="twitter:description" content="Desainer &amp; pengembang web. Klik untuk masuk ke lab." />
+  <meta name="twitter:title" content="Ardy Gancio — 侍" />
+  <meta name="twitter:description" content="Desainer &amp; pengembang web. Tekan untuk masuk." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@200;300;400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@300;400&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&amp;text=%E4%BE%8D%E5%85%A5%E6%AD%A6%E5%A3%AB%E9%81%93%E5%88%80%E4%B8%80%E4%BA%8C%E4%B8%89&amp;display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 
@@ -29,18 +30,19 @@
 <body>
 
   <!-- ============ ADEGAN ============ -->
-  <div class="stage" aria-hidden="true">
-    <canvas class="layer-floor" id="floorCanvas"></canvas>
+  <div class="scene" aria-hidden="true">
+    <div class="glow-red"></div>
 
-    <div class="layer-glow">
-      <span class="haze"></span>
-      <span class="pool p1"></span>
-      <span class="pool p2"></span>
-      <span class="pool p3"></span>
-      <span class="pool p4"></span>
+    <div class="rings">
+      <span class="ring ring-outer"></span>
+      <span class="ring ring-mid"></span>
+      <span class="ring ring-inner"></span>
     </div>
 
-    <canvas class="layer-sky" id="skyCanvas"></canvas>
+    <canvas class="scene-canvas" id="sceneCanvas"></canvas>
+
+    <div class="vignette"></div>
+    <div class="grain"></div>
   </div>
 
   <!-- ============ BINGKAI ============ -->
@@ -51,68 +53,73 @@
     <span class="corner br"></span>
   </div>
 
-  <!-- ============ KROME ============ -->
-  <div class="chrome chrome-tr">
-    <button class="menu-trigger" id="menuTrigger" type="button"
-            aria-label="Buka menu" aria-expanded="false" aria-controls="index">
-      <span class="trigger-head" aria-hidden="true"><i></i><i></i></span>
-      <span class="trigger-grid" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i>
-      </span>
-    </button>
-  </div>
+  <!-- ============ ATAS ============ -->
+  <header class="topbar">
+    <span class="monogram" aria-hidden="true">侍</span>
 
-  <div class="chrome chrome-right">
-    <span class="session" id="session">SESSION 0X0000-00</span>
-  </div>
+    <div class="topbar-end">
+      <span class="session" id="session">刀 0X0000·00</span>
+      <button class="menu-trigger" id="menuTrigger" type="button"
+              aria-label="Buka menu" aria-expanded="false" aria-controls="index">
+        <span class="trigger-head" aria-hidden="true"><i></i><i></i></span>
+        <span class="trigger-grid" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i>
+        </span>
+      </button>
+    </div>
+  </header>
 
-  <div class="chrome chrome-br">
-    <button class="globe" id="globe" type="button" aria-label="Ubah bahasa / Change language">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-           stroke-width="1" stroke-linecap="round">
-        <circle cx="12" cy="12" r="9.2" />
-        <ellipse cx="12" cy="12" rx="4.2" ry="9.2" />
-        <path d="M2.9 12h18.2" />
-      </svg>
-    </button>
-  </div>
+  <div class="rail" aria-hidden="true">武士道</div>
 
   <!-- ============ GERBANG ============ -->
   <main class="gate" id="gate">
-    <button class="hold" id="hold" type="button" aria-label="Tahan untuk masuk ke lab">
-      <span class="hold-line" id="holdText">HOLD TO ENTER THE LAB<span class="caret" aria-hidden="true">_</span></span>
-      <span class="hold-progress" aria-hidden="true">
-        <span class="hold-fill" id="holdFill"></span>
-      </span>
-    </button>
+
+    <div class="seal-wrap">
+      <button class="seal" id="hold" type="button" aria-label="Tekan untuk masuk">
+        <svg class="seal-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="seal-track" cx="50" cy="50" r="47" />
+          <circle class="seal-fill" id="holdFill" cx="50" cy="50" r="47" />
+        </svg>
+        <span class="seal-kanji" aria-hidden="true">入</span>
+      </button>
+
+      <span class="hold-line" id="holdText">TEKAN UNTUK MASUK<span class="caret" aria-hidden="true">_</span></span>
+    </div>
+
+    <div class="gate-text">
+      <p class="kicker">Portofolio — 2026</p>
+      <h1 class="wordmark">Ardy <em>Gancio</em></h1>
+      <p class="tagline">Desainer &amp; pengembang web</p>
+    </div>
+
   </main>
 
-  <!-- ============ ISI LAB ============ -->
-  <section class="index" id="index" aria-label="Isi lab">
+  <!-- ============ ISI ============ -->
+  <section class="index" id="index" aria-label="Isi portofolio">
     <div class="index-inner">
 
       <header class="index-head">
-        <p class="kicker">LAB — 001</p>
-        <h1 class="index-name">Ardy Gancio</h1>
+        <p class="kicker">Lab — 壱</p>
+        <h2 class="index-name">Ardy Gancio</h2>
         <p class="index-role">Desainer &amp; pengembang web</p>
       </header>
 
       <ul class="index-works">
         <li class="row">
-          <span class="row-no">01</span>
+          <span class="row-no">一</span>
           <span class="row-name">Nusa Analytics</span>
           <span class="row-tag">React · D3 · Design system</span>
         </li>
         <li class="row">
-          <span class="row-no">02</span>
+          <span class="row-no">二</span>
           <span class="row-name">Toko Kelana</span>
           <span class="row-tag">Next.js · Pembayaran · SEO</span>
         </li>
         <li class="row">
-          <span class="row-no">03</span>
+          <span class="row-no">三</span>
           <span class="row-name">Jurnal Hujan</span>
           <span class="row-tag">Astro · Markdown · Tipografi</span>
         </li>
