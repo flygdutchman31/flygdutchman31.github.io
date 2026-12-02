@@ -1,0 +1,526 @@
+/* ============================================================
+   Ardy Gancio — Lab
+   Satu layar, tanpa preloader. Semua gerak memakai transform
+   dan requestAnimationFrame supaya mulus di layar 120 Hz.
+   ============================================================ */
+
+:root {
+  --bg: #000000;
+  --ink: #ededed;
+  --mute: #8a8a8a;
+  --dim: #5c5c5c;
+  --lime: #c8ff00;
+  --hair: rgba(255, 255, 255, 0.11);
+  --hair-soft: rgba(255, 255, 255, 0.06);
+
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --inset: 20px;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+::selection { background: var(--lime); color: #000; }
+
+:focus-visible {
+  outline: 1px solid var(--lime);
+  outline-offset: 6px;
+}
+
+/* ---------------- Panggung ---------------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #000;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.layer-floor {
+  z-index: 0;
+  transform-origin: 50% 100%;
+  transition: transform 1.6s var(--ease), opacity 1.2s var(--ease);
+}
+
+.layer-glow {
+  position: absolute;
+  inset: 0;
+}
+
+.layer-sky { z-index: 2; }
+
+/* Cahaya di langit-langit adegan */
+.haze {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 130vmax;
+  height: 95vmax;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(58, 56, 120, 0.34),
+    rgba(30, 28, 62, 0.12) 46%,
+    rgba(0, 0, 0, 0) 72%
+  );
+  opacity: 0.9;
+}
+
+/* Kolam cahaya di lantai */
+.pool {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.p1 {
+  left: -14%;
+  bottom: 2%;
+  width: 62vmax;
+  height: 24vmax;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0) 78%);
+  animation: drift-1 27s var(--ease) infinite alternate;
+}
+
+.p2 {
+  right: -18%;
+  bottom: -4%;
+  width: 58vmax;
+  height: 26vmax;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0) 76%);
+  animation: drift-2 34s var(--ease) infinite alternate;
+}
+
+.p3 {
+  left: 18%;
+  bottom: 16%;
+  width: 40vmax;
+  height: 14vmax;
+  background: radial-gradient(closest-side, rgba(200, 255, 0, 0.16), rgba(200, 255, 0, 0.03) 55%, rgba(200, 255, 0, 0) 78%);
+  animation: drift-3 23s var(--ease) infinite alternate;
+}
+
+.p4 {
+  right: 4%;
+  bottom: 26%;
+  width: 34vmax;
+  height: 11vmax;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0) 76%);
+  animation: drift-4 31s var(--ease) infinite alternate;
+}
+
+@keyframes drift-1 {
+  from { transform: translate3d(-4%, 6%, 0) scale(1); opacity: 0.55; }
+  to   { transform: translate3d(12%, -4%, 0) scale(1.3); opacity: 0.95; }
+}
+@keyframes drift-2 {
+  from { transform: translate3d(6%, -2%, 0) scale(1.15); opacity: 0.85; }
+  to   { transform: translate3d(-10%, 5%, 0) scale(0.95); opacity: 0.5; }
+}
+@keyframes drift-3 {
+  from { transform: translate3d(-12%, 0, 0) scale(0.9); opacity: 0.35; }
+  to   { transform: translate3d(16%, -8%, 0) scale(1.25); opacity: 0.9; }
+}
+@keyframes drift-4 {
+  from { transform: translate3d(8%, 4%, 0) scale(1.2); opacity: 0.7; }
+  to   { transform: translate3d(-14%, -6%, 0) scale(0.95); opacity: 0.35; }
+}
+
+/* ---------------- Bingkai ---------------- */
+
+.frame {
+  position: fixed;
+  inset: var(--inset);
+  z-index: 12;
+  border: 1px solid var(--hair);
+  pointer-events: none;
+  animation: fade-in 1.4s var(--ease) both;
+}
+
+.corner {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+}
+.corner.tl { left: -2px; top: -2px; }
+.corner.tr { right: -2px; top: -2px; }
+.corner.bl { left: -2px; bottom: -2px; }
+.corner.br { right: -2px; bottom: -2px; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------------- Krome ---------------- */
+
+.chrome {
+  position: fixed;
+  z-index: 10;
+  transition: opacity 0.6s var(--ease);
+}
+
+.chrome-tr {
+  top: calc(var(--inset) + 14px);
+  right: calc(var(--inset) + 12px);
+}
+
+.chrome-right {
+  top: 50%;
+  right: calc(var(--inset) + 6px);
+  transform: translateY(-50%);
+}
+
+.chrome-br {
+  bottom: calc(var(--inset) + 16px);
+  right: calc(var(--inset) + 14px);
+}
+
+.session {
+  display: block;
+  writing-mode: vertical-rl;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* Tombol menu titik-titik */
+.menu-trigger {
+  display: block;
+  padding: 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trigger-head {
+  display: flex;
+  justify-content: space-between;
+  width: 26px;
+}
+.trigger-head i {
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  transition: opacity 0.25s ease;
+}
+
+.trigger-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 2px);
+  gap: 4px;
+  margin-top: 6px;
+}
+.trigger-grid i {
+  display: block;
+  width: 2px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: background-color 0.25s ease;
+}
+
+.menu-trigger:hover .trigger-grid i { background: rgba(255, 255, 255, 0.9); }
+.menu-trigger:hover .trigger-head i { opacity: 0.7; }
+
+/* Bola dunia */
+.globe {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.globe svg { width: 18px; height: 18px; }
+.globe:hover { color: rgba(255, 255, 255, 0.9); }
+
+/* ---------------- Gerbang ---------------- */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding-top: 22vh;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.55s var(--ease);
+}
+
+.hold {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 110px 80px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: fade-in 1.2s 0.25s var(--ease) both;
+}
+
+.hold-line {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.caret {
+  margin-left: 2px;
+  color: rgba(255, 255, 255, 0.55);
+  animation: blink 1.15s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.hold-progress {
+  position: relative;
+  display: block;
+  width: 130px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hold.is-holding .hold-progress { opacity: 1; }
+
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lime);
+  box-shadow: 0 0 10px rgba(200, 255, 0, 0.55);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+/* ---------------- Isi lab ---------------- */
+
+.index {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--inset) + 40px) clamp(22px, 7vw, 80px);
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease);
+}
+
+.index-inner {
+  width: 100%;
+  max-width: 720px;
+  margin-block: auto;
+}
+
+.index-inner > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+}
+
+.kicker {
+  margin: 0 0 18px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.index-name {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 200;
+  font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.index-role {
+  margin: 14px 0 0;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.index-works {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hair);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.row-no { color: var(--dim); }
+.row-name { color: var(--ink); }
+.row-tag { color: var(--mute); font-size: 10px; text-align: right; }
+
+.index-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.index-mail {
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(200, 255, 0, 0.35);
+  color: var(--lime);
+  text-decoration: none;
+  transition: border-color 0.25s ease;
+}
+.index-mail:hover { border-bottom-color: var(--lime); }
+
+.leave {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+.leave:hover { color: var(--ink); }
+
+/* ---------------- Keadaan masuk ---------------- */
+
+body.is-entered .index { opacity: 1; pointer-events: auto; }
+body.is-entered .gate { opacity: 0; pointer-events: none; }
+body.is-entered .chrome-right,
+body.is-entered .chrome-br { opacity: 0; pointer-events: none; }
+
+body.is-entered .index-head  { opacity: 1; transform: none; transition-delay: 0.18s; }
+body.is-entered .index-works { opacity: 1; transform: none; transition-delay: 0.28s; }
+body.is-entered .index-foot  { opacity: 1; transform: none; transition-delay: 0.38s; }
+
+/* Kamera masuk sedikit ke dalam lantai */
+body.is-entered .layer-floor {
+  transform: scale(1.14) translateY(1.5%);
+  opacity: 0.72;
+}
+
+/* ---------------- Layar kecil ---------------- */
+
+@media (max-width: 620px) {
+  :root { --inset: 14px; }
+
+  .hold { padding: 80px 30px; }
+  .hold-line { font-size: 10px; letter-spacing: 0.13em; }
+
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px 10px;
+    font-size: 10.5px;
+  }
+  .row-tag {
+    grid-column: 2;
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .index { align-items: flex-start; }
+}
+
+/* ---------------- Preferensi pengguna ---------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .pool { animation: none; }
+  .p1, .p2 { opacity: 0.7; }
+}
+
+/* ---------------- Tanpa JavaScript ----------------
+   Gerbang dilewati dan isi lab ditampilkan di alur normal,
+   sehingga halaman tetap terbaca tanpa skrip (dan oleh mesin
+   pencari maupun pembaca layar). */
+
+html:not(.js) body { overflow: auto; }
+html:not(.js) .gate { display: none; }
+html:not(.js) .chrome-tr { display: none; }
+html:not(.js) .index {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  pointer-events: auto;
+  min-height: 100vh;
+  padding-block: 96px;
+}
+html:not(.js) .index-inner > * { opacity: 1; transform: none; }

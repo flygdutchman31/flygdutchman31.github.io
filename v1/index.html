@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ardy Gancio — Desainer &amp; Pengembang Web</title>
+  <meta name="description" content="Portofolio pribadi Ardy Gancio, desainer dan pengembang web. Karya, keahlian, dan cara menghubungi." />
+  <meta name="theme-color" content="#f7f5f1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script>
+    // Tandai bahwa JavaScript aktif, supaya animasi masuk aman dipakai.
+    document.documentElement.classList.add('js');
+
+    // Terapkan tema tersimpan sebelum halaman digambar, supaya tidak berkedip.
+    try {
+      var saved = localStorage.getItem('tema');
+      if (saved === 'gelap' || saved === 'terang') {
+        document.documentElement.setAttribute('data-theme', saved === 'gelap' ? 'dark' : 'light');
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#utama">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#atas">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">Ardy Gancio</span>
+      </a>
+
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="#tentang">Tentang</a>
+        <a href="#karya">Karya</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="utama">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="atas">
+      <div class="wrap">
+        <p class="eyebrow reveal">Desainer &amp; Pengembang Web</p>
+
+        <h1 class="hero-title reveal" style="--d: 60ms">
+          Halo, saya <em>Ardy Gancio</em>.<br />
+          Saya merancang web yang<br class="br-wide" />
+          <span class="hl">jelas, cepat, dan enak dipakai.</span>
+        </h1>
+
+        <div class="hero-foot">
+          <p class="hero-lead reveal" style="--d: 140ms">
+            Saya bekerja di persimpangan desain dan kode — mengubah ide yang masih
+            samar menjadi antarmuka yang tenang, rapi, dan menyelesaikan masalah
+            orang yang memakainya.
+          </p>
+
+          <div class="hero-actions reveal" style="--d: 220ms">
+            <a class="btn btn-primary" href="#karya">
+              Lihat karya saya
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6" /></svg>
+            </a>
+            <a class="btn btn-ghost" href="#kontak">Hubungi saya</a>
+          </div>
+        </div>
+
+        <p class="status reveal" style="--d: 300ms">
+          <span class="dot" aria-hidden="true"></span>
+          Terbuka untuk proyek baru — 2026
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ TENTANG ============ -->
+    <section class="section" id="tentang">
+      <div class="wrap grid-2">
+        <div class="col-label reveal">
+          <span class="label-index">01</span>
+          <h2>Tentang</h2>
+        </div>
+
+        <div class="col-body reveal" style="--d: 80ms">
+          <p class="lede">
+            Saya suka pekerjaan yang sunyi: tata letak yang tidak perlu dijelaskan,
+            tombol yang tidak perlu ditebak, dan halaman yang terbuka secepat
+            dipikiran.
+          </p>
+          <p>
+            Lima tahun terakhir saya membantu tim kecil dan perorangan mengubah ide
+            menjadi produk digital — dari sketsa di kertas sampai rilis ke produksi.
+            Saya terbiasa bekerja sendiri dari awal sampai akhir, sekaligus nyaman
+            masuk ke tim yang sudah berjalan.
+          </p>
+          <p>
+            Di luar layar, saya membaca buku tipografi bekas dan mencatat hal-hal
+            kecil yang membuat sehari terasa lebih baik.
+          </p>
+
+          <ul class="chips" aria-label="Keahlian">
+            <li>HTML &amp; CSS</li>
+            <li>JavaScript</li>
+            <li>TypeScript</li>
+            <li>React</li>
+            <li>Desain Antarmuka</li>
+            <li>Figma</li>
+            <li>Aksesibilitas</li>
+            <li>Performa Web</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KARYA ============ -->
+    <section class="section" id="karya">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="col-label">
+            <span class="label-index">02</span>
+            <h2>Karya</h2>
+          </div>
+          <p class="section-note">Tiga proyek pilihan. Ganti dengan milik Anda.</p>
+        </div>
+
+        <ul class="works">
+          <li class="work reveal">
+            <a href="#" aria-label="Buka studi kasus Nusa Analytics">
+              <span class="work-index">01</span>
+              <span class="work-body">
+                <h3>Nusa Analytics</h3>
+                <p>
+                  Dasbor analitik untuk tim operasi yang menampilkan 12 metrik
+                  penting tanpa satu pun grafik yang berlebihan.
+                </p>
+                <span class="tags">
+                  <span>React</span><span>D3</span><span>Design System</span>
+                </span>
+              </span>
+              <span class="work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </span>
+            </a>
+          </li>
+
+          <li class="work reveal" style="--d: 80ms">
+            <a href="#" aria-label="Buka studi kasus Toko Kelana">
+              <span class="work-index">02</span>
+              <span class="work-body">
+                <h3>Toko Kelana</h3>
+                <p>
+                  Toko online untuk perajin lokal: katalog ringan, pembayaran yang
+                  tidak bertele-tele, dan waktu muat di bawah satu detik.
+                </p>
+                <span class="tags">
+                  <span>Next.js</span><span>Pembayaran</span><span>SEO</span>
+                </span>
+              </span>
+              <span class="work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </span>
+            </a>
+          </li>
+
+          <li class="work reveal" style="--d: 160ms">
+            <a href="#" aria-label="Buka studi kasus Jurnal Hujan">
+              <span class="work-index">03</span>
+              <span class="work-body">
+                <h3>Jurnal Hujan</h3>
+                <p>
+                  Blog sastra dengan tipografi serif besar, mode baca malam, dan
+                  arsip yang bisa ditelusuri sampai tulisan pertama.
+                </p>
+                <span class="tags">
+                  <span>Astro</span><span>Markdown</span><span>Tipografi</span>
+                </span>
+              </span>
+              <span class="work-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ KONTAK ============ -->
+    <section class="section section-contact" id="kontak">
+      <div class="wrap">
+        <div class="contact reveal">
+          <div class="col-label">
+            <span class="label-index">03</span>
+            <h2>Kontak</h2>
+          </div>
+
+          <div class="contact-body">
+            <p class="contact-title">Punya proyek yang ingin dibuat?<br />Mari bicara.</p>
+            <a class="mailto" href="mailto:halo@ardygancio.com">
+              halo@ardygancio.com
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6" /></svg>
+            </a>
+
+            <ul class="socials">
+              <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+              <li><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>&copy; <span id="tahun">2026</span> Ardy Gancio.</p>
+      <p class="footer-note">Dibuat dengan tangan, satu baris setiap kali.</p>
+      <a class="to-top" href="#atas">Kembali ke atas ↑</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

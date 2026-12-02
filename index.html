@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ardy Gancio — Lab</title>
+  <meta name="description" content="Ardy Gancio — desainer &amp; pengembang web. Portofolio, karya, dan kontak." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ardy Gancio — Lab" />
+  <meta property="og:description" content="Desainer &amp; pengembang web. Klik untuk masuk ke lab." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ardy Gancio — Lab" />
+  <meta name="twitter:description" content="Desainer &amp; pengembang web. Klik untuk masuk ke lab." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@200;300;400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script>
+    // Tanpa baris ini pun halaman tetap terbaca: lihat aturan html:not(.js) di styles.css.
+    document.documentElement.classList.add('js');
+  </script>
+</head>
+<body>
+
+  <!-- ============ ADEGAN ============ -->
+  <div class="stage" aria-hidden="true">
+    <canvas class="layer-floor" id="floorCanvas"></canvas>
+
+    <div class="layer-glow">
+      <span class="haze"></span>
+      <span class="pool p1"></span>
+      <span class="pool p2"></span>
+      <span class="pool p3"></span>
+      <span class="pool p4"></span>
+    </div>
+
+    <canvas class="layer-sky" id="skyCanvas"></canvas>
+  </div>
+
+  <!-- ============ BINGKAI ============ -->
+  <div class="frame" aria-hidden="true">
+    <span class="corner tl"></span>
+    <span class="corner tr"></span>
+    <span class="corner bl"></span>
+    <span class="corner br"></span>
+  </div>
+
+  <!-- ============ KROME ============ -->
+  <div class="chrome chrome-tr">
+    <button class="menu-trigger" id="menuTrigger" type="button"
+            aria-label="Buka menu" aria-expanded="false" aria-controls="index">
+      <span class="trigger-head" aria-hidden="true"><i></i><i></i></span>
+      <span class="trigger-grid" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i>
+      </span>
+    </button>
+  </div>
+
+  <div class="chrome chrome-right">
+    <span class="session" id="session">SESSION 0X0000-00</span>
+  </div>
+
+  <div class="chrome chrome-br">
+    <button class="globe" id="globe" type="button" aria-label="Ubah bahasa / Change language">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+           stroke-width="1" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9.2" />
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.2" />
+        <path d="M2.9 12h18.2" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============ GERBANG ============ -->
+  <main class="gate" id="gate">
+    <button class="hold" id="hold" type="button" aria-label="Tahan untuk masuk ke lab">
+      <span class="hold-line" id="holdText">HOLD TO ENTER THE LAB<span class="caret" aria-hidden="true">_</span></span>
+      <span class="hold-progress" aria-hidden="true">
+        <span class="hold-fill" id="holdFill"></span>
+      </span>
+    </button>
+  </main>
+
+  <!-- ============ ISI LAB ============ -->
+  <section class="index" id="index" aria-label="Isi lab">
+    <div class="index-inner">
+
+      <header class="index-head">
+        <p class="kicker">LAB — 001</p>
+        <h1 class="index-name">Ardy Gancio</h1>
+        <p class="index-role">Desainer &amp; pengembang web</p>
+      </header>
+
+      <ul class="index-works">
+        <li class="row">
+          <span class="row-no">01</span>
+          <span class="row-name">Nusa Analytics</span>
+          <span class="row-tag">React · D3 · Design system</span>
+        </li>
+        <li class="row">
+          <span class="row-no">02</span>
+          <span class="row-name">Toko Kelana</span>
+          <span class="row-tag">Next.js · Pembayaran · SEO</span>
+        </li>
+        <li class="row">
+          <span class="row-no">03</span>
+          <span class="row-name">Jurnal Hujan</span>
+          <span class="row-tag">Astro · Markdown · Tipografi</span>
+        </li>
+      </ul>
+
+      <div class="index-foot">
+        <a class="index-mail" href="mailto:halo@ardygancio.com">halo@ardygancio.com</a>
+        <button class="leave" id="leave" type="button">[ KELUAR ]</button>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
