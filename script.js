@@ -452,6 +452,10 @@
       enter: 'Tekan untuk masuk',
       index: 'Isi portofolio',
       github: 'GitHub Ardy Gancio, buka di tab baru',
+      instagram: 'Instagram Ardy Gancio, buka di tab baru',
+      facebook: 'Facebook Ardy Gancio, buka di tab baru',
+      telegram: 'Telegram Ardy Gancio, buka di tab baru',
+      tiktok: 'TikTok Ardy Gancio, buka di tab baru',
       toggle: 'EN',
       toggleLabel: 'Ganti bahasa ke Inggris',
       description: 'Ardy Gancio — desainer & pengembang web. Portofolio, karya, dan kontak.',
@@ -469,6 +473,10 @@
       enter: 'Tap to enter',
       index: 'Portfolio contents',
       github: "Open Ardy Gancio's GitHub in a new tab",
+      instagram: "Open Ardy Gancio's Instagram in a new tab",
+      facebook: "Open Ardy Gancio's Facebook in a new tab",
+      telegram: "Open Ardy Gancio's Telegram in a new tab",
+      tiktok: "Open Ardy Gancio's TikTok in a new tab",
       toggle: 'ID',
       toggleLabel: 'Switch language to Indonesian',
       description: 'Ardy Gancio — web designer & developer. Portfolio, selected work, and contact.',
@@ -530,7 +538,10 @@
     document.getElementById('menuTrigger').setAttribute('aria-label', text.menu);
     document.getElementById('hold').setAttribute('aria-label', text.enter);
     document.getElementById('index').setAttribute('aria-label', text.index);
-    document.querySelector('.social-link').setAttribute('aria-label', text.github);
+    document.querySelectorAll('.social-link').forEach(function (link) {
+      var platform = link.getAttribute('data-platform');
+      link.setAttribute('aria-label', text[platform] || text.github);
+    });
     document.getElementById('modelCreditLabel').textContent = next === 'id' ? 'Model 3D:' : '3D model:';
     holdLabel.textContent = text.hold;
     LABEL = text.hold;
